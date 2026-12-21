@@ -1007,3 +1007,41 @@ html.lenis,html.lenis body{height:auto}
 @media (max-width:760px){.sec-tete>p.sur-titre{text-align:center}}
 .zone-taxes{border-radius:14px;line-height:1.45}
 :root:not([data-theme=dark]) .heros .cadre{background:var(--fond)}
+
+/* ===== Icônes en couleur (pastilles seulement) : couleurs naturelles, rien de criard ===== */
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico .t2{opacity:.85}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-soleil{color:#F2A81D}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-soleil .t2{fill:#FFD86B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-flocon{color:#fff;filter:drop-shadow(0 0 1px #2F7FB8) drop-shadow(0 1px 2px rgba(20,90,140,.45))}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-flocon .t2{fill:#DDF2FE}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-goutte{color:#2D9BE8}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-goutte .t2{fill:#9FD8FB}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-medaille{color:#D99A1A}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-medaille .t2{fill:#FFD86B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-etoile{color:#F2A81D}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-etoile .t2{fill:#FFD86B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-piscine{color:#1FA2BF}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-piscine .t2{fill:#8FE0EC}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-rouleau{color:#2F86CC}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-rouleau .t2{fill:#A9D6F5}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-thermo{color:#E2583E}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-thermo .t2{fill:#FFB4A1}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-fiole{color:#2E9E6B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-fiole .t2{fill:#A6E5C4}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-dollar{color:#2E9E5B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-dollar .t2{fill:#A6E5C4}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-bouclier{color:#2E9E6B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-bouclier .t2{fill:#A6E5C4}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-marteau{color:#9A6A3F}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-marteau .t2{fill:#E3C29B}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-cle{color:#7A8D9E}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-cle .t2{fill:#C9D5DF}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-outils{color:#7A8D9E}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-outils .t2{fill:#C9D5DF}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-lieu{color:#E2583E}
+:is(.volet-ico,.fc-pastille,.fc-tuiles,.pastille-prix,.sur-pastille,.plaque-ico) .ico-lieu .t2{fill:#FFB4A1}
+/* Sur photo sombre (volets, héros) : les icônes claires gardent du relief */
+:is(.volet-ico,.pastille-prix) .ico{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+:is(.volet-ico,.pastille-prix) .ico-flocon{filter:drop-shadow(0 0 1px #2F7FB8) drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+:is(.volet-ico,.pastille-prix) .ico-cle,:is(.volet-ico,.pastille-prix) .ico-outils{color:#C9D5DF}
+.theme .ico-soleil{color:#F2A81D}.theme .ico-soleil .t2{fill:#FFD86B;opacity:.85}.theme .ico-lune{color:#F3D27A}
