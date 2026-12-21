@@ -1006,3 +1006,4 @@ html.lenis,html.lenis body{height:auto}
 [data-theme=dark] .sec-tete>p.sur-titre,[data-theme=dark] .sec-tete>div>p.sur-titre{color:#8CCBF5}
 @media (max-width:760px){.sec-tete>p.sur-titre{text-align:center}}
 .zone-taxes{border-radius:14px;line-height:1.45}
+:root:not([data-theme=dark]) .heros .cadre{background:var(--fond)}

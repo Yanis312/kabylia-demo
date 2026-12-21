@@ -52,7 +52,7 @@ if (chapitres.length && variante === 'chapitres') {
 }
 
 // Variante « fluide » : défilement doux (Lenis) et effets liés au défilement (GSAP)
-if (variante === 'fluide' && !reduit && window.gsap && window.ScrollTrigger && window.Lenis) {
+if (!reduit && window.gsap && window.ScrollTrigger && window.Lenis) {
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
   const lenis = new window.Lenis({ lerp: .09 }); window.__lenis = lenis;
@@ -88,15 +88,8 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 // Badge Google : les étoiles se remplissent quand il apparaît
-const compter = badge => {
-  const el = badge.querySelector('strong'); if (!el || reduit) return;
-  const fin = parseFloat((badge.dataset.note || el.textContent).replace(',', '.')), virgule = (badge.dataset.note || el.textContent).includes(',');
-  const debut = performance.now();
-  const pas = t => { const p = Math.min(1, (t - debut) / 2200), v = (fin * (1 - Math.pow(1 - p, 3))).toFixed(1); el.textContent = virgule ? v.replace('.', ',') : v; if (p < 1) requestAnimationFrame(pas); };
-  requestAnimationFrame(pas);
-};
-const badges = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => { e.target.classList.add('allume'); compter(e.target); }, 700); badges.unobserve(e.target); } }), { threshold: .6 });
-document.querySelectorAll('.badge-google').forEach(b => { const s = b.querySelector('strong'); if (s && !reduit) { b.dataset.note = s.textContent; s.textContent = s.textContent.includes(',') ? '0,0' : '0.0'; } badges.observe(b); });
+const badges = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => { e.target.classList.add('allume'); }, 700); badges.unobserve(e.target); } }), { threshold: .6 });
+document.querySelectorAll('.badge-google').forEach(b => badges.observe(b)); // la note reste affichée (4,8) ; seules les étoiles se remplissent
 
 // Volets de services : un seul ouvert à la fois
 document.querySelectorAll('[data-volets]').forEach(groupe => {
