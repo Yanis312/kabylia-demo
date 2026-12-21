@@ -71,9 +71,6 @@ if (variante === 'fluide' && !reduit && window.gsap && window.ScrollTrigger && w
     gsap.to('.heros .fond img', { yPercent: 10, scale: 1.12, ease: 'none', scrollTrigger: { trigger: '.heros', start: 'top top', end: 'bottom top', scrub: true } });
   }, 1800);
   gsap.to('.heros-txt', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.heros', start: '35% top', end: 'bottom top', scrub: true } });
-  // Avant / après : le curseur balaie tout seul pendant qu'on descend
-  const ba = document.querySelector('.sec-ba .ba');
-  if (ba) gsap.fromTo(ba, { '--x': '88%' }, { '--x': '18%', ease: 'none', scrollTrigger: { trigger: '.sec-ba', start: 'top 70%', end: 'bottom 40%', scrub: .6 } });
   // Photos qui s'agrandissent en entrant
   gsap.utils.toArray('.sec-final .fond img, .pq-photo img').forEach(img => gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } }));
   // Volets de services : ils entrent en éventail
@@ -144,21 +141,6 @@ const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es
 }), { threshold: .15 }) : null;
 document.querySelectorAll('.monte').forEach(el => obs ? obs.observe(el) : el.classList.add('visible'));
 
-
-// Curseur avant / après (souris, doigt, clavier)
-document.querySelectorAll('[data-ba]').forEach(ba => {
-  let actif = false;
-  const poser = v => { v = Math.min(98, Math.max(2, v)); ba.style.setProperty('--x', v + '%'); ba.querySelector('button')?.setAttribute('aria-valuenow', Math.round(v)); };
-  const depuis = x => { const r = ba.getBoundingClientRect(); poser((x - r.left) / r.width * 100); };
-  ba.addEventListener('pointerdown', e => { actif = true; depuis(e.clientX); });
-  addEventListener('pointerup', () => { actif = false; });
-  addEventListener('pointermove', e => { if (actif) depuis(e.clientX); });
-  ba.querySelector('button')?.addEventListener('keydown', e => {
-    const v = parseFloat(getComputedStyle(ba).getPropertyValue('--x')) || 50;
-    if (e.key === 'ArrowLeft') { poser(v - 5); e.preventDefault(); }
-    if (e.key === 'ArrowRight') { poser(v + 5); e.preventDefault(); }
-  });
-});
 
 // Galerie : filtres et visionneuse
 const galerie = document.querySelector('[data-galerie]');

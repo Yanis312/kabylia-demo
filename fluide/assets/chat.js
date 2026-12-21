@@ -13,13 +13,13 @@ if (cfgEl) {
   };
   const T = fr ? {
     lanceur: 'Une question ?', titre: 'Assistant Kabylia', statut: 'Répond tout de suite, jour et nuit',
-    bonjour: 'Bonjour ! Je peux vous donner un prix, expliquer nos forfaits ou préparer votre soumission avec vous. Que voulez-vous faire ?',
+    bonjour: 'Bonjour. Je peux vous donner un prix, expliquer nos forfaits ou préparer votre soumission avec vous. Que voulez-vous faire ?',
     choix: ['Prix d\'une ouverture', 'Faire une soumission', 'Les forfaits', 'Villes desservies', 'Parler à quelqu\'un'],
     place: 'Écrivez votre question…', note: 'Démo : rien n\'est envoyé. Plus tard, branché sur notre propre modèle.',
     fermer: 'Fermer l\'assistant', envoyer: 'Envoyer',
   } : {
     lanceur: 'Questions?', titre: 'Kabylia assistant', statut: 'Answers right away, day and night',
-    bonjour: 'Hi! I can give you a price, explain our plans or prepare your quote with you. What would you like to do?',
+    bonjour: 'Hi. I can give you a price, explain our plans or prepare your quote with you. What would you like to do?',
     choix: ['Opening price', 'Get a quote', 'Plans', 'Service areas', 'Talk to someone'],
     place: 'Type your question…', note: 'Demo: nothing is sent. Later, connected to our own model.',
     fermer: 'Close the assistant', envoyer: 'Send',
@@ -39,7 +39,7 @@ if (cfgEl) {
     [/heure|horaire|ouvert/, () => 'Lundi au samedi, de 7 h à 17 h. En ligne, vous pouvez réserver à toute heure.'],
     [/anglais|english/, () => 'Oui, toute l\'équipe sert les clients en français et en anglais.'],
     [/parler|appeler|t[ée]l[ée]phone|humain|quelqu/, () => `Bien sûr. Appelez-nous au <a href="${C.telLien}">${C.tel}</a>, du lundi au samedi, ou écrivez à <a href="mailto:${C.courriel}">${C.courriel}</a>.`],
-    [/bonjour|salut|allo/, () => 'Bonjour ! Posez-moi votre question, ou choisissez un des boutons ci-dessous.'],
+    [/bonjour|salut|allo/, () => 'Bonjour. Posez-moi votre question, ou choisissez un des boutons ci-dessous.'],
   ] : [
     [/quote|estimate|project/, () => guide()],
     [/open/, () => `An opening costs <b>$289</b> for an in-ground pool and <b>$249</b> for an above-ground pool, plus tax. We remove the winter cover, reconnect everything and balance the water.${lien(C.rdv + '?service=ouverture', 'Pick my date')}`],
@@ -52,7 +52,7 @@ if (cfgEl) {
     [/hour|open/, () => 'Monday to Saturday, 7 a.m. to 5 p.m. Online booking works any time.'],
     [/french|français/, () => 'Yes, the whole crew serves clients in English and French.'],
     [/talk|call|phone|human|someone/, () => `Of course. Call us at <a href="${C.telLien}">${C.tel}</a>, Monday to Saturday, or email <a href="mailto:${C.courriel}">${C.courriel}</a>.`],
-    [/hello|hi\b|hey/, () => 'Hi! Ask me your question, or pick one of the buttons below.'],
+    [/hello|hi\b|hey/, () => 'Hi. Ask me your question, or pick one of the buttons below.'],
   ];
   const inconnu = fr
     ? `Je n'ai pas la réponse à ça. Morad et l'équipe peuvent vous répondre : <a href="${C.telLien}">${C.tel}</a>, ou voyez la <a href="${C.faq}">FAQ</a>.`
@@ -95,7 +95,7 @@ if (cfgEl) {
       if (etape < ETAPES.length) return [ETAPES[etape][1], ETAPES[etape][2]];
       etape = -1;
       const url = `${C.soumission}?service=${rep.service}&type=${rep.type}&ville=${rep.ville}`;
-      return [(fr ? 'Merci ! Le service est déjà choisi dans le formulaire, et vos réponses y sont reprises. Il reste vos coordonnées, et des photos si vous en avez.' : 'Thanks! The service is already selected in the form and your answers are carried over. All that is left is your contact details, and photos if you have some.') + lien(url, fr ? 'Finir ma soumission' : 'Finish my quote'), null];
+      return [(fr ? 'Merci. Le service est déjà choisi dans le formulaire, et vos réponses y sont reprises. Il reste vos coordonnées, et des photos si vous en avez.' : 'Thanks. The service is already selected in the form and your answers are carried over. All that is left is your contact details, and photos if you have some.') + lien(url, fr ? 'Finir ma soumission' : 'Finish my quote'), null];
     }
     const t = txt.toLowerCase().normalize('NFC');
     const r = R.find(([re]) => re.test(t));
