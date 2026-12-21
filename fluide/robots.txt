@@ -1,0 +1,3 @@
+# Démo : ne pas indexer. Sur le vrai domaine : Allow: / et la ligne Sitemap.
+User-agent: *
+Disallow: /

@@ -118,7 +118,18 @@ if (soum) {
   pasAPas(soum, {
     total: 3, libelleFinal: T.envoyer,
     valider: n => n === 1 ? validerEtape(1, {}, service(), lang).erreurs : validerEtape(n, lire(soum.querySelector(`[data-etape="${n}"]`)), service(), lang).erreurs,
-    entrer: n => { if (n === 2) dessiner(); },
+    entrer: n => {
+      if (n === 2) dessiner();
+      // Réponses déjà données (assistant, carte de forfait) : on préremplit les champs qui existent
+      const etape = soum.querySelector(`[data-etape="${n}"]`);
+      for (const [k, v] of new URLSearchParams(location.search)) {
+        if (k === 'service') continue;
+        const choix = etape?.querySelector(`input[name="${CSS.escape(k)}"][value="${CSS.escape(v)}"]`);
+        if (choix && !etape.querySelector(`input[name="${CSS.escape(k)}"]:checked`)) choix.checked = true;
+        const liste = etape?.querySelector(`select[name="${CSS.escape(k)}"]`);
+        if (liste && !liste.value && [...liste.options].some(o => o.value === v)) liste.value = v;
+      }
+    },
     terminer: () => {
       const d2 = lire(soum.querySelector('[data-etape="2"]')), d3 = lire(soum.querySelector('[data-etape="3"]'));
       const lignes = [[T.service, nomService(service())]];
