@@ -88,8 +88,15 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 // Badge Google : les étoiles se remplissent quand il apparaît
-const badges = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('allume'), 300); badges.unobserve(e.target); } }), { threshold: .6 });
-document.querySelectorAll('.badge-google').forEach(b => badges.observe(b));
+const compter = badge => {
+  const el = badge.querySelector('strong'); if (!el || reduit) return;
+  const fin = parseFloat((badge.dataset.note || el.textContent).replace(',', '.')), virgule = (badge.dataset.note || el.textContent).includes(',');
+  const debut = performance.now();
+  const pas = t => { const p = Math.min(1, (t - debut) / 2200), v = (fin * (1 - Math.pow(1 - p, 3))).toFixed(1); el.textContent = virgule ? v.replace('.', ',') : v; if (p < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+};
+const badges = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => { e.target.classList.add('allume'); compter(e.target); }, 700); badges.unobserve(e.target); } }), { threshold: .6 });
+document.querySelectorAll('.badge-google').forEach(b => { const s = b.querySelector('strong'); if (s && !reduit) { b.dataset.note = s.textContent; s.textContent = s.textContent.includes(',') ? '0,0' : '0.0'; } badges.observe(b); });
 
 // Volets de services : un seul ouvert à la fois
 document.querySelectorAll('[data-volets]').forEach(groupe => {
@@ -102,29 +109,78 @@ document.querySelectorAll('[data-volets]').forEach(groupe => {
 });
 
 // Forfaits : la carte se retourne, l'estimation se calcule
+const pisteForfaits = document.querySelector('[data-piste]');
+const centrerCarte = carte => {
+  if (pisteForfaits) pisteForfaits.scrollTo({ left: carte.offsetLeft - pisteForfaits.offsetLeft - parseFloat(getComputedStyle(pisteForfaits).paddingLeft), behavior: reduit ? 'auto' : 'smooth' });
+  const haut = carte.offsetHeight < innerHeight - 120 ? (innerHeight - carte.offsetHeight) / 2 : 96;
+  const r = carte.getBoundingClientRect();
+  if (r.top < 90 || r.bottom > innerHeight - 20) {
+    if (window.__lenis) window.__lenis.scrollTo(carte, { offset: -haut, duration: 1 });
+    else { carte.style.scrollMarginTop = haut + 'px'; carte.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' }); }
+  }
+};
 document.querySelectorAll('[data-forfait]').forEach(carte => {
   const faces = carte.querySelectorAll('.fc-face');
   const fr = carte.dataset.lang === 'fr';
   const total = carte.querySelector('[data-total]');
   carte.querySelectorAll('[data-tourner]').forEach(b => b.addEventListener('click', () => {
+    if (pisteForfaits?.dataset.glisse === '1') return;
     const t = carte.classList.toggle('tournee');
     faces[0].inert = t; faces[1].inert = !t;
+    carte.style.setProperty('--rx', '0deg'); carte.style.setProperty('--ry', '0deg');
     carte.parentElement.classList.toggle('une-tournee', !!carte.parentElement.querySelector('.tournee'));
-    if (t) {
-      const haut = carte.offsetHeight < innerHeight - 120 ? (innerHeight - carte.offsetHeight) / 2 : 96;
-      if (window.__lenis) window.__lenis.scrollTo(carte, { offset: -haut, duration: 1 });
-      else { carte.style.scrollMarginTop = haut + 'px'; carte.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' }); }
-    }
-    (t ? faces[1].querySelector('input') : faces[0].querySelector('[data-tourner]'))?.focus({ preventScroll: true });
+    if (t) centrerCarte(carte);
+    setTimeout(() => (t ? faces[1].querySelector('input') : faces[0].querySelector('[data-tourner]'))?.focus({ preventScroll: true }), reduit ? 0 : 450);
   }));
+  // Estimation = base + ajouts des choix cochés
   carte.addEventListener('change', () => {
-    let v = +carte.dataset.base;
-    if (carte.querySelector('input[name^="type-"]:checked').value === 'creusee') v += +carte.dataset.creusee;
-    if (carte.querySelector('input[name^="taille-"]:checked').value === 'grande') v += +carte.dataset.grande;
+    const v = [...carte.querySelectorAll('input[data-ajout]:checked')].reduce((s, i) => s + +i.dataset.ajout, +carte.dataset.base);
     total.textContent = fr ? v + '\u00a0$' : '$' + v;
     total.classList.remove('bouge'); void total.offsetWidth; total.classList.add('bouge');
   });
 });
+
+// Piste des cartes : glisser à la souris, flèches, reflet et inclinaison qui suivent le pointeur
+if (pisteForfaits) {
+  const fleches = [...document.querySelectorAll('[data-defiler]')];
+  const pas = () => (pisteForfaits.querySelector('.forfait-carte')?.getBoundingClientRect().width ?? 300) + 24;
+  const majFleches = () => {
+    const fin = pisteForfaits.scrollWidth - pisteForfaits.clientWidth - 8;
+    fleches.forEach(b => { b.disabled = b.dataset.defiler === '-1' ? pisteForfaits.scrollLeft <= 4 : pisteForfaits.scrollLeft >= fin; });
+  };
+  fleches.forEach(b => b.addEventListener('click', () => pisteForfaits.scrollBy({ left: +b.dataset.defiler * pas(), behavior: reduit ? 'auto' : 'smooth' })));
+  pisteForfaits.addEventListener('scroll', majFleches, { passive: true });
+  addEventListener('resize', majFleches); majFleches();
+  let saisie = null;
+  pisteForfaits.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, input, label, .tournee')) return;
+    saisie = { x: e.clientX, depart: pisteForfaits.scrollLeft, bouge: false };
+  });
+  addEventListener('pointermove', e => {
+    if (!saisie) return;
+    const dx = e.clientX - saisie.x;
+    if (!saisie.bouge && Math.abs(dx) > 5) { saisie.bouge = true; pisteForfaits.classList.add('saisie'); pisteForfaits.dataset.glisse = '1'; }
+    if (saisie.bouge) pisteForfaits.scrollLeft = saisie.depart - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!saisie) return;
+    const bouge = saisie.bouge; saisie = null;
+    pisteForfaits.classList.remove('saisie');
+    setTimeout(() => { delete pisteForfaits.dataset.glisse; }, 0);
+    if (bouge) pisteForfaits.scrollTo({ left: Math.round(pisteForfaits.scrollLeft / pas()) * pas(), behavior: reduit ? 'auto' : 'smooth' });
+  });
+  if (!reduit && matchMedia('(hover: hover)').matches) {
+    pisteForfaits.querySelectorAll('.forfait-carte').forEach(carte => {
+      carte.addEventListener('pointermove', e => {
+        if (saisie?.bouge || carte.classList.contains('tournee')) return;
+        const r = carte.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        carte.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); carte.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        carte.style.setProperty('--ry', ((x - .5) * 7).toFixed(2) + 'deg'); carte.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+      });
+      carte.addEventListener('pointerleave', () => { carte.style.setProperty('--rx', '0deg'); carte.style.setProperty('--ry', '0deg'); });
+    });
+  }
+}
 
 // Tiroir de menu (téléphone)
 const tiroir = document.querySelector('[data-tiroir]');
