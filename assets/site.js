@@ -55,11 +55,14 @@ if (chapitres.length && variante === 'chapitres') {
 if (!reduit && window.gsap && window.ScrollTrigger && window.Lenis) {
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = new window.Lenis({ lerp: .09 }); window.__lenis = lenis;
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const c = document.querySelector(a.getAttribute('href')); if (c) { e.preventDefault(); lenis.scrollTo(c, { offset: -90 }); } }));
+  // Défilement doux seulement à la souris : au doigt (iPhone), il bloquait le défilement
+  if (!matchMedia('(pointer:coarse)').matches) {
+    const lenis = new window.Lenis({ lerp: .09 }); window.__lenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const c = document.querySelector(a.getAttribute('href')); if (c) { e.preventDefault(); lenis.scrollTo(c, { offset: -90 }); } }));
+  }
   // Héros : la photo descend plus lentement, le texte s'efface
   // Comme dans la vidéo de référence : en descendant, la photo se replie en carte
   const fond = document.querySelector('.heros .fond');
@@ -72,9 +75,13 @@ if (!reduit && window.gsap && window.ScrollTrigger && window.Lenis) {
   // Photos qui s'agrandissent en entrant
   gsap.utils.toArray('.sec-final .fond img, .pq-photo img').forEach(img => gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } }));
   // Volets de services : ils entrent en éventail
-  gsap.from('.volet', { y: 80, opacity: 0, stagger: .07, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.volets', start: 'top 80%' } });
-  // Cartes de forfaits : légère inclinaison en arrivant
-  gsap.from('.forfait-carte', { rotateX: 18, y: 60, opacity: 0, stagger: .12, duration: 1.2, ease: 'expo.out', transformPerspective: 1200, scrollTrigger: { trigger: '.forfaits-piste', start: 'top 82%' } });
+  // Cartes de forfaits : légère inclinaison en arrivant.
+  // Lancé à l'arrivée à l'écran (pas avant) : les éléments restent visibles même si l'effet ne part jamais.
+  const entree = (sel, cible, vars) => { const el = document.querySelector(cible); if (!el) return;
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); gsap.from(sel, { ...vars, clearProps: 'transform,opacity' }); } }, { threshold: .15 });
+    io.observe(el); };
+  entree('.volet', '.volets', { y: 80, opacity: 0, stagger: .07, duration: 1.1, ease: 'expo.out' });
+  entree('.forfait-carte', '.forfaits-piste', { rotateX: 18, y: 60, opacity: 0, stagger: .12, duration: 1.2, ease: 'expo.out', transformPerspective: 1200 });
 }
 
 // En-tête : se cache quand on descend, revient quand on remonte
