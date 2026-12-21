@@ -1,22 +1,20 @@
 // Comportements communs : thème, menu, en-tête, apparitions, avant/après, galerie.
 const racine = document.documentElement;
 
-// Thème jour / soir, gardé dans localStorage
-const boutonTheme = document.querySelector('[data-theme-bouton]');
+// Thème jour / soir, gardé dans localStorage. Le jour est le thème par défaut.
+const boutonsTheme = document.querySelectorAll('[data-theme-bouton]');
 function majLibelle() {
-  if (!boutonTheme) return;
   const soir = racine.dataset.theme === 'dark';
-  boutonTheme.setAttribute('aria-label', soir ? boutonTheme.dataset.libelleJour : boutonTheme.dataset.libelleNuit);
-  boutonTheme.setAttribute('aria-pressed', String(soir));
+  boutonsTheme.forEach(b => { b.setAttribute('aria-label', soir ? b.dataset.libelleJour : b.dataset.libelleNuit); b.setAttribute('aria-pressed', String(soir)); });
 }
 const q = new URLSearchParams(location.search).get('theme');
-if (q === 'dark' || q === 'light') racine.dataset.theme = q;
+if (q === 'dark' || q === 'light') { racine.dataset.theme = q; try { localStorage.setItem('kabylia-theme', q); } catch {} }
 majLibelle();
-boutonTheme?.addEventListener('click', () => {
+boutonsTheme.forEach(b => b.addEventListener('click', () => {
   racine.dataset.theme = racine.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem('kabylia-theme', racine.dataset.theme); } catch {}
   majLibelle();
-});
+}));
 
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const variante = document.body.classList.contains('v-fluide') ? 'fluide' : 'chapitres';
@@ -57,7 +55,7 @@ if (chapitres.length && variante === 'chapitres') {
 if (variante === 'fluide' && !reduit && window.gsap && window.ScrollTrigger && window.Lenis) {
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = new window.Lenis({ lerp: .09 });
+  const lenis = new window.Lenis({ lerp: .09 }); window.__lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -111,6 +109,12 @@ document.querySelectorAll('[data-forfait]').forEach(carte => {
   carte.querySelectorAll('[data-tourner]').forEach(b => b.addEventListener('click', () => {
     const t = carte.classList.toggle('tournee');
     faces[0].inert = t; faces[1].inert = !t;
+    carte.parentElement.classList.toggle('une-tournee', !!carte.parentElement.querySelector('.tournee'));
+    if (t) {
+      const haut = carte.offsetHeight < innerHeight - 120 ? (innerHeight - carte.offsetHeight) / 2 : 96;
+      if (window.__lenis) window.__lenis.scrollTo(carte, { offset: -haut, duration: 1 });
+      else { carte.style.scrollMarginTop = haut + 'px'; carte.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' }); }
+    }
     (t ? faces[1].querySelector('input') : faces[0].querySelector('[data-tourner]'))?.focus({ preventScroll: true });
   }));
   carte.addEventListener('change', () => {
@@ -141,6 +145,23 @@ const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es
 }), { threshold: .15 }) : null;
 document.querySelectorAll('.monte').forEach(el => obs ? obs.observe(el) : el.classList.add('visible'));
 
+
+// Curseur avant / après : il va et vient tout seul tant qu'on n'y touche pas.
+// Le curseur est un input range natif : souris, doigt et flèches du clavier marchent sans code.
+document.querySelectorAll('[data-ba]').forEach(ba => {
+  const champ = ba.querySelector('input[type=range]');
+  let libre = !reduit, visible = false, debut = 0;
+  const poser = v => { ba.style.setProperty('--x', v + '%'); };
+  champ.addEventListener('input', () => { libre = false; poser(+champ.value); });
+  champ.addEventListener('pointerdown', () => { libre = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(ba);
+  const boucle = t => {
+    if (!libre) return;
+    if (visible) { if (!debut) debut = t; const v = 50 + 22 * Math.sin((t - debut) / 7000 * 2 * Math.PI); poser(v); champ.value = Math.round(v); }
+    requestAnimationFrame(boucle);
+  };
+  if (libre) requestAnimationFrame(boucle);
+});
 
 // Galerie : filtres et visionneuse
 const galerie = document.querySelector('[data-galerie]');
