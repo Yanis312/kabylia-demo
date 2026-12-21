@@ -151,6 +151,16 @@ if (pisteForfaits) {
   fleches.forEach(b => b.addEventListener('click', () => pisteForfaits.scrollBy({ left: +b.dataset.defiler * pas(), behavior: reduit ? 'auto' : 'smooth' })));
   pisteForfaits.addEventListener('scroll', majFleches, { passive: true });
   addEventListener('resize', majFleches); majFleches();
+  // Distance de chaque carte au centre de la piste (0 = au centre, 1 = une carte plus loin) : sert au retrait des voisines
+  const cartesPiste = [...pisteForfaits.querySelectorAll('.forfait-carte')];
+  let image = 0;
+  const majDistances = () => {
+    image = 0;
+    const r = pisteForfaits.getBoundingClientRect(); const centre = r.left + r.width / 2;
+    cartesPiste.forEach(k => { const b = k.getBoundingClientRect(); k.style.setProperty('--d', Math.min(1, Math.abs(b.left + b.width / 2 - centre) / b.width).toFixed(3)); });
+  };
+  pisteForfaits.addEventListener('scroll', () => { if (!image) image = requestAnimationFrame(majDistances); }, { passive: true });
+  addEventListener('resize', majDistances); majDistances();
   let saisie = null;
   pisteForfaits.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, input, label, .tournee')) return;
