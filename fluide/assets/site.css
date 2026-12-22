@@ -118,7 +118,10 @@ p{margin:0;text-wrap:pretty}
 .entete .rond:hover{background:var(--fond-3)}
 [data-theme=dark] .entete .rond{border-color:rgba(255,255,255,.18)}
 [data-theme=dark] .langue:hover,[data-theme=dark] .entete .rond:hover{background:rgba(255,255,255,.08)}
-.theme .lune{display:none}[data-theme=dark] .theme .soleil{display:none}[data-theme=dark] .theme .lune{display:block}
+/* Soleil et lune : fondu enchaîné avec flou et échelle (transition « icon swap » de transitions.dev) */
+.theme .soleil,.theme .lune{grid-area:1/1;transition:opacity var(--t-rapide) ease-in-out,filter var(--t-rapide) ease-in-out,transform var(--t-rapide) ease-in-out}
+.theme .lune,[data-theme=dark] .theme .soleil{opacity:0;filter:blur(2px);transform:scale(.25)}
+[data-theme=dark] .theme .lune{opacity:1;filter:none;transform:none}
 .tel-entete{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 5px;border-radius:999px;font-weight:600;font-size:15px;color:#fff;text-decoration:none;background:var(--bouton);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px -12px rgba(11,31,46,.22);transition:transform .3s var(--rebond)}
 .tel-entete:hover{transform:translateY(-1px)}
 .tel-entete .pastille{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22)}
@@ -126,6 +129,10 @@ p{margin:0;text-wrap:pretty}
 .menu-bouton{display:none!important}
 .tiroir{position:fixed;inset:0;z-index:60;background:var(--eau);color:#fff;padding:18px var(--marge) 40px;display:flex;flex-direction:column;gap:18px;overflow:auto}
 .tiroir[hidden]{display:none}
+/* Tiroir : glisse et apparaît à l'ouverture, repart plus vite à la fermeture (transition « drawer / sheet » de transitions.dev) */
+.tiroir{transition:opacity var(--t-lent) var(--t-doux),transform var(--t-lent) var(--t-doux)}
+@starting-style{.tiroir{opacity:0;transform:translateY(-16px)}}
+.tiroir.ferme{opacity:0;transform:translateY(-16px);transition-duration:var(--t-rapide)}
 .tiroir-haut{display:flex;justify-content:space-between;align-items:center}
 .tiroir-haut img{height:44px;width:auto}
 .tiroir-haut .rond{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
@@ -1045,3 +1052,15 @@ html.lenis,html.lenis body{height:auto}
 :is(.volet-ico,.pastille-prix) .ico-flocon{filter:drop-shadow(0 0 1px #2F7FB8) drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 :is(.volet-ico,.pastille-prix) .ico-cle,:is(.volet-ico,.pastille-prix) .ico-outils{color:#C9D5DF}
 .theme .ico-soleil{color:#F2A81D}.theme .ico-soleil .t2{fill:#FFD86B;opacity:.85}.theme .ico-lune{color:#F3D27A}
+
+/* ---------- Transitions (d'après transitions.dev : usage commercial permis, voir sa licence) ---------- */
+:root{--t-rapide:250ms;--t-lent:400ms;--t-doux:cubic-bezier(.22,1,.36,1)}
+/* FAQ : la réponse s'ouvre et se referme en douceur (navigateurs récents ; ailleurs, ouverture comme avant) */
+@supports (interpolate-size:allow-keywords){
+  .faq-v3 details,.faq details{interpolate-size:allow-keywords}
+  .faq-v3 details::details-content,.faq details::details-content{block-size:0;overflow:hidden;transition:block-size var(--t-rapide) var(--t-doux),content-visibility var(--t-rapide) allow-discrete}
+  .faq-v3 details[open]::details-content,.faq details[open]::details-content{block-size:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .theme .soleil,.theme .lune,.tiroir,.faq-v3 details::details-content,.faq details::details-content{transition:none!important}
+}

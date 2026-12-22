@@ -196,8 +196,13 @@ if (pisteForfaits) {
 const tiroir = document.querySelector('[data-tiroir]');
 const ouvrir = document.querySelector('[data-menu-bouton]');
 const fermer = document.querySelector('[data-menu-fermer]');
+let minuteurTiroir;
 function basculer(ouvert) {
-  tiroir.hidden = !ouvert; ouvrir.setAttribute('aria-expanded', String(ouvert));
+  clearTimeout(minuteurTiroir);
+  tiroir.classList.remove('ferme');
+  if (ouvert || reduit) tiroir.hidden = !ouvert;
+  else { tiroir.classList.add('ferme'); minuteurTiroir = setTimeout(() => { tiroir.hidden = true; tiroir.classList.remove('ferme'); }, 250); }
+  ouvrir.setAttribute('aria-expanded', String(ouvert));
   document.body.style.overflow = ouvert ? 'hidden' : '';
   (ouvert ? fermer : ouvrir).focus();
 }
